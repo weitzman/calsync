@@ -41,7 +41,8 @@ puts events on their server.
 
 `mirror.sh` is a convenience wrapper for this machine's topology — a two-way
 pair (`CAL_A` ↔ `CAL_B`) plus an optional aggregate (`CAL_C`) both feed
-one-way, scoped `a2c`/`b2c`. A different topology is just different
+one-way, scoped `a2c`/`b2c`. With `CAL_C_TWO_WAY=1`, C also mirrors into A and
+B (scoped `c2a`/`c2b`), making the three a full mesh. A different topology is just different
 invocations of the binary; nothing in the engine knows about the wrapper's
 shape.
 
@@ -255,7 +256,7 @@ the engine and can be set alongside them.
 | `MAX_CREATES` | `60` | Abort without writing if one run would create more copies than this; `0` disables |
 | `MAX_DELETES` | `60` | Same, for deletions; `0` disables |
 | `ALLOW_EMPTY_SOURCE` | `0` | `1` to permit deleting every copy when the source reads empty |
-| `SYNC_SCOPE` | — | Short tag isolating this pairing's copies when several sources feed one destination (`mirror.sh` sets `a2c`/`b2c` for `CAL_C`) |
+| `SYNC_SCOPE` | — | Short tag isolating this pairing's copies when several sources feed one destination (`mirror.sh` sets `a2c`/`b2c` for `CAL_C`, and `c2a`/`c2b` with `CAL_C_TWO_WAY=1`) |
 | `DRY_RUN` | `0` | Print actions, write nothing |
 | `VERBOSE` | `0` | Log every event |
 
