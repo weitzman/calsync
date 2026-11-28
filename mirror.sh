@@ -9,6 +9,8 @@
 # Required:  CAL_A, CAL_B         the two calendar titles
 # Optional:  CAL_C, CAL_C_ID      a third calendar that A and B are mirrored
 #                                 INTO, one-way; nothing syncs back out of it
+#            CAL_C_TWO_WAY        1 to also mirror C into A and B, making all
+#                                 three calendars a full mesh (default 0)
 # Optional:  CAL_A_ID, CAL_B_ID   calendar identifiers; when set, the matching
 #                                 title is ignored. Prefer these: titles are
 #                                 neither stable (Exchange reverts renames of
@@ -28,6 +30,7 @@ CAL_A_ID="${CAL_A_ID:-}"
 CAL_B_ID="${CAL_B_ID:-}"
 CAL_C="${CAL_C:-}"
 CAL_C_ID="${CAL_C_ID:-}"
+CAL_C_TWO_WAY="${CAL_C_TWO_WAY:-0}"
 
 BIN="${CALSYNC_BIN:-$HOME/bin/calsync}"
 
@@ -63,11 +66,20 @@ sync_pair "B->A" SRC_CAL="$CAL_B" SRC_CAL_ID="$CAL_B_ID" DST_CAL="$CAL_A" DST_CA
 # Optional third calendar: A and B are additionally mirrored ONE-WAY into C.
 # Both pairings share C as a destination, so each carries its own SYNC_SCOPE —
 # without one, each run would delete the other pairing's copies as orphans.
-# Nothing is ever read out of C. The scope tags are baked into stored markers;
-# never change them once copies exist.
+# The scope tags are baked into stored markers; never change them once copies
+# exist.
+#
+# Nothing is read out of C unless CAL_C_TWO_WAY=1, which adds C->A and C->B.
+# A and B then each have two writers; the A<->B pair stays unscoped (an
+# unscoped run ignores scoped copies), so only the new pairings need tags.
+# Copies in C are marked and never re-mirrored, so nothing bounces back.
 if [ -n "$CAL_C$CAL_C_ID" ]; then
   sync_pair "A->C" SRC_CAL="$CAL_A" SRC_CAL_ID="$CAL_A_ID" DST_CAL="$CAL_C" DST_CAL_ID="$CAL_C_ID" SYNC_SCOPE=a2c
   sync_pair "B->C" SRC_CAL="$CAL_B" SRC_CAL_ID="$CAL_B_ID" DST_CAL="$CAL_C" DST_CAL_ID="$CAL_C_ID" SYNC_SCOPE=b2c
+  if [ "$CAL_C_TWO_WAY" = 1 ]; then
+    sync_pair "C->A" SRC_CAL="$CAL_C" SRC_CAL_ID="$CAL_C_ID" DST_CAL="$CAL_A" DST_CAL_ID="$CAL_A_ID" SYNC_SCOPE=c2a
+    sync_pair "C->B" SRC_CAL="$CAL_C" SRC_CAL_ID="$CAL_C_ID" DST_CAL="$CAL_B" DST_CAL_ID="$CAL_B_ID" SYNC_SCOPE=c2b
+  fi
 fi
 
 # ---- staleness alarm -------------------------------------------------------
